@@ -4,15 +4,15 @@ A deterministic, rules-based financial planning engine that transforms a financi
 
 ## How It Works
 
-1. **Load** a financial profile (JSON) and methodology (YAML)
+1. **Load** a financial profile (JSON) and methodology (YAML from `data/`)
 2. **Compute** derived fields (surplus, debt-to-asset ratio, etc.)
-3. **Evaluate** rules top-to-bottom in each state, firing the first match
-4. **Transition** to the next state and repeat until no rule matches or a loop is detected
-5. **Output** the final state, rules fired, and recommended actions
+3. **Evaluate** rules top-to-bottom per state, firing the first match
+4. **Transition** to the next state and repeat until no rule matches or a loop guard fires
+5. **Output** the final state, rules fired, actions, `state_path`, and `trace`
 
 ## Methodology
 
-The included `methodology.yaml` implements a Dave Ramsey–inspired, non-retirement-focused plan with 5 states:
+The included `data/methodology.yaml` implements a Dave Ramsey–inspired, non-retirement-focused plan with 5 states:
 
 1. **Budget Stabilization** — Ensure income exceeds expenses
 2. **Debt Elimination** — Pay off all non-mortgage debt
@@ -20,22 +20,32 @@ The included `methodology.yaml` implements a Dave Ramsey–inspired, non-retirem
 4. **Wealth Building** — Invest for retirement, education, mortgage payoff
 5. **Optimization** — Maximize investments and enjoy wealth responsibly
 
+Methodology files are schema-validated at startup and must define:
+- `version` (currently `"1.0"`)
+- `start_state`
+- `states` with valid rules (`id`, `when`, `actions`, `next_state`)
+
 ## Usage
 
 ```bash
 pip install -r requirements.txt
 
-# Run with default sample profile
-python run.py
+# CLI with default data/sample_profile.json
+python backend/run.py
 
-# Run with a specific profile
-python run.py test_profiles/wealthy.json
+# CLI with custom profile
+python backend/run.py path/to/profile.json
+```
+
+```bash
+# Dev server
+uvicorn backend.api:app --reload
 ```
 
 ## Testing
 
 ```bash
-pytest test_engine.py -v
+pytest tests -v
 ```
 
 ## Web App
@@ -45,7 +55,7 @@ pytest test_engine.py -v
 ```bash
 # Backend
 pip install -r requirements.txt
-uvicorn api:app --reload
+uvicorn backend.api:app --reload
 
 # Frontend (separate terminal)
 cd frontend && npm install && npm run dev
@@ -63,10 +73,7 @@ Open http://localhost:8000.
 
 ## Project Structure
 
-- `engine.py` — Rule engine with loop guard
-- `derived_fields.py` — Computes fields from raw profile data
-- `methodology.yaml` — Financial methodology (states, rules, transitions)
-- `run.py` — CLI entry point
-- `sample_profile.json` — Default test profile
-- `test_profiles/` — Additional test scenarios
-- `test_engine.py` — pytest test suite
+- `backend/` — deterministic engine, loader, planner service, API, and CLI
+- `data/` — methodology YAML, sample profile, and test profiles
+- `frontend/` — Vite-based SPA
+- `tests/` — Pytest suites (`tests/backend`, `tests/api`, `tests/utils`)

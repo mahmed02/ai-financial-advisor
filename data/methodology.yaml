@@ -1,0 +1,106 @@
+version: "1.0"
+start_state: Budget Stabilization
+
+states:
+  - name: Budget Stabilization
+    rules:
+      - id: BS-001
+        description: Budget is in deficit
+        when:
+          monthly_surplus:
+            lt: 0
+        actions:
+          - Reduce expenses to create a monthly surplus
+          - Increase income if possible
+          - Adjust tax withholding if receiving a large refund
+        next_state: Budget Stabilization
+
+      - id: BS-002
+        description: Budget has a surplus
+        when:
+          monthly_surplus:
+            gte: 0
+        actions:
+          - Maintain budget discipline and preserve surplus
+        next_state: Debt Elimination
+
+  - name: Debt Elimination
+    rules:
+      - id: DE-001
+        description: No remaining debt
+        when:
+          total_debt:
+            eq: 0
+        actions:
+          - Debt-free status achieved
+          - Ease off extreme expense restrictions
+        next_state: Emergency Fund
+
+      - id: DE-002
+        description: Debt exceeds non-retirement assets
+        when:
+          total_debt:
+            gt: non_retirement_assets
+        actions:
+          - Save $1,000 as a starter emergency fund
+          - If you still have any non-retirement assets, liquidate them to pay off debt
+          - Cut all unnecessary expenses and increase income as much as possible to create the largest possible surplus
+          - Apply surplus to debt using the debt snowball method
+          - Replenish the emergency fund before continuing the snowball if it is used
+        next_state: Debt Elimination
+
+      - id: DE-003
+        description: Non-retirement assets can cover debt
+        when:
+          total_debt:
+            lte: non_retirement_assets
+        actions:
+          - Liquidate sufficient non-retirement assets to pay off all debt
+        next_state: Emergency Fund
+
+  - name: Emergency Fund
+    rules:
+      - id: EF-001
+        description: Emergency fund not fully funded
+        when:
+          emergency_fund_months:
+            lt: 3
+        actions:
+          - Save between 3 and 6 months of household expenses for emergencies
+        next_state: Emergency Fund
+
+      - id: EF-002
+        description: Emergency fund funded
+        when:
+          emergency_fund_months:
+            gte: 3
+        actions:
+          - Emergency fund fully established
+        next_state: Wealth Building
+
+  - name: Wealth Building
+    rules:
+      - id: WB-001
+        description: Begin long-term wealth building
+        when:
+          monthly_surplus:
+            gt: 0
+        actions:
+          - Invest approximately 15% of gross income toward retirement
+          - Save for children’s education if applicable
+          - Pay down primary residence mortgage early if applicable
+          - Allocate surplus according to personal priorities
+        next_state: Optimization
+
+  - name: Optimization
+    rules:
+      - id: OP-001
+        description: Optimize and enjoy wealth
+        when:
+          monthly_surplus:
+            gt: 0
+        actions:
+          - Maximize investments where appropriate
+          - Enjoy lifestyle upgrades responsibly
+          - Give generously according to personal values
+        next_state: Optimization
